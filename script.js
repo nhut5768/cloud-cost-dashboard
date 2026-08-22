@@ -1,11 +1,7 @@
-const API_BASE_URL = 'http://localhost:3000';
-const TOKEN_STORAGE_KEY = 'cloudcost_token';
-
 const DEFAULT_BUDGET = 5000000;
 const BUDGET_STORAGE_KEY = 'cloudcost_budget';
 const ALERT_THRESHOLD = 4000000;
 const CURRENT_MONTH_INDEX = 5;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const RESOURCES = [
   {
@@ -62,28 +58,20 @@ const RESOURCES = [
 
 let costChart = null;
 let monthlyBudget = DEFAULT_BUDGET;
-let currentUser = null;
-let dashboardInitialized = false;
 
 const dom = {};
 
 document.addEventListener('DOMContentLoaded', function () {
   cacheDomElements();
-  initAuth();
+  loadBudgetFromStorage();
+  initCostChart();
+  initNavigation();
+  initUpdateButton();
+  initBudgetSettings();
+  updateDashboard(calculateTotal());
 });
 
-/* ===== Auth ===== */
-
 function cacheDomElements() {
-  dom.authScreen = document.getElementById('auth-screen');
-  dom.dashboardScreen = document.getElementById('dashboard-screen');
-  dom.tabLogin = document.getElementById('tab-login');
-  dom.tabRegister = document.getElementById('tab-register');
-  dom.loginForm = document.getElementById('login-form');
-  dom.registerForm = document.getElementById('register-form');
-  dom.authError = document.getElementById('auth-error');
-  dom.userDisplay = document.getElementById('user-display');
-  dom.btnLogout = document.getElementById('btn-logout');
   dom.totalCost = document.getElementById('stat-total-cost');
   dom.budgetValue = document.getElementById('stat-budget');
   dom.progressFill = document.getElementById('budget-progress-fill');
@@ -101,222 +89,6 @@ function cacheDomElements() {
   dom.toast = document.getElementById('toast');
   dom.navItems = document.querySelectorAll('.sidebar-nav .nav-item');
   dom.tableRows = document.querySelectorAll('.resource-table tbody tr');
-}
-
-function getToken() {
-  return localStorage.getItem(TOKEN_STORAGE_KEY);
-}
-
-function setToken(token) {
-  localStorage.setItem(TOKEN_STORAGE_KEY, token);
-}
-
-function removeToken() {
-  localStorage.removeItem(TOKEN_STORAGE_KEY);
-}
-
-function showAuthError(message) {
-  if (!dom.authError) return;
-  dom.authError.textContent = message;
-  dom.authError.hidden = false;
-}
-
-function hideAuthError() {
-  if (dom.authError) {
-    dom.authError.hidden = true;
-    dom.authError.textContent = '';
-  }
-}
-
-function showAuthScreen() {
-  if (dom.authScreen) dom.authScreen.hidden = false;
-  if (dom.dashboardScreen) dom.dashboardScreen.hidden = true;
-}
-
-function showDashboardScreen() {
-  if (dom.authScreen) dom.authScreen.hidden = true;
-  if (dom.dashboardScreen) dom.dashboardScreen.hidden = false;
-}
-
-function updateUserDisplay() {
-  if (!dom.userDisplay || !currentUser) return;
-  dom.userDisplay.textContent = currentUser.name + ' (' + currentUser.email + ')';
-}
-
-async function apiRequest(path, options) {
-  const config = Object.assign({ headers: {} }, options || {});
-
-  if (config.body && typeof config.body === 'object') {
-    config.headers['Content-Type'] = 'application/json';
-    config.body = JSON.stringify(config.body);
-  }
-
-  const token = getToken();
-  if (token) {
-    config.headers['Authorization'] = 'Bearer ' + token;
-  }
-
-  const response = await fetch(API_BASE_URL + path, config);
-  const data = await response.json().catch(function () { return {}; });
-
-  if (!response.ok) {
-    throw new Error(data.error || 'Đã xảy ra lỗi, vui lòng thử lại');
-  }
-
-  return data;
-}
-
-function switchAuthTab(tab) {
-  hideAuthError();
-
-  if (tab === 'login') {
-    dom.tabLogin.classList.add('active');
-    dom.tabRegister.classList.remove('active');
-    dom.loginForm.hidden = false;
-    dom.registerForm.hidden = true;
-  } else {
-    dom.tabRegister.classList.add('active');
-    dom.tabLogin.classList.remove('active');
-    dom.registerForm.hidden = false;
-    dom.loginForm.hidden = true;
-  }
-}
-
-function handleAuthSuccess(data) {
-  setToken(data.token);
-  currentUser = data.user;
-  showDashboardScreen();
-  updateUserDisplay();
-  initDashboard();
-}
-
-async function verifyToken() {
-  const token = getToken();
-  if (!token) {
-    showAuthScreen();
-    return;
-  }
-
-  try {
-    const data = await apiRequest('/api/auth/me');
-    currentUser = data.user;
-    showDashboardScreen();
-    updateUserDisplay();
-    initDashboard();
-  } catch {
-    removeToken();
-    showAuthScreen();
-  }
-}
-
-function initAuth() {
-  dom.tabLogin.addEventListener('click', function () { switchAuthTab('login'); });
-  dom.tabRegister.addEventListener('click', function () { switchAuthTab('register'); });
-
-  dom.loginForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    hideAuthError();
-
-    const email = document.getElementById('login-email').value.trim();
-    const password = document.getElementById('login-password').value;
-
-    if (!EMAIL_REGEX.test(email)) {
-      showAuthError('Email không hợp lệ');
-      return;
-    }
-
-    const submitBtn = dom.loginForm.querySelector('.auth-submit');
-    submitBtn.disabled = true;
-
-    try {
-      const data = await apiRequest('/api/auth/login', {
-        method: 'POST',
-        body: { email, password }
-      });
-      handleAuthSuccess(data);
-    } catch (err) {
-      showAuthError(err.message);
-    } finally {
-      submitBtn.disabled = false;
-    }
-  });
-
-  dom.registerForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    hideAuthError();
-
-    const name = document.getElementById('register-name').value.trim();
-    const email = document.getElementById('register-email').value.trim();
-    const password = document.getElementById('register-password').value;
-    const confirm = document.getElementById('register-confirm').value;
-
-    if (!name) {
-      showAuthError('Vui lòng nhập họ tên');
-      return;
-    }
-
-    if (!EMAIL_REGEX.test(email)) {
-      showAuthError('Email không hợp lệ');
-      return;
-    }
-
-    if (password.length < 6) {
-      showAuthError('Mật khẩu phải có ít nhất 6 ký tự');
-      return;
-    }
-
-    if (password !== confirm) {
-      showAuthError('Mật khẩu xác nhận không khớp');
-      return;
-    }
-
-    const submitBtn = dom.registerForm.querySelector('.auth-submit');
-    submitBtn.disabled = true;
-
-    try {
-      const data = await apiRequest('/api/auth/register', {
-        method: 'POST',
-        body: { name, email, password }
-      });
-      handleAuthSuccess(data);
-    } catch (err) {
-      showAuthError(err.message);
-    } finally {
-      submitBtn.disabled = false;
-    }
-  });
-
-  dom.btnLogout.addEventListener('click', async function () {
-    try {
-      await apiRequest('/api/auth/logout', { method: 'POST' });
-    } catch {
-      /* stateless JWT — proceed with client-side logout */
-    }
-
-    removeToken();
-    currentUser = null;
-    showAuthScreen();
-    hideAuthError();
-    switchAuthTab('login');
-    dom.loginForm.reset();
-    dom.registerForm.reset();
-  });
-
-  verifyToken();
-}
-
-/* ===== Dashboard ===== */
-
-function initDashboard() {
-  if (dashboardInitialized) return;
-  dashboardInitialized = true;
-
-  loadBudgetFromStorage();
-  initCostChart();
-  initNavigation();
-  initUpdateButton();
-  initBudgetSettings();
-  updateDashboard(calculateTotal());
 }
 
 function formatCost(amount) {
