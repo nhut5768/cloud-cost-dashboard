@@ -191,6 +191,116 @@ body {
   transform: translateY(0);
 }
 
+.header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.last-updated {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.budget-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  margin-bottom: 24px;
+  background: var(--red-bg);
+  border: 1px solid #fecaca;
+  border-radius: var(--radius);
+  color: var(--red-text);
+  font-size: 0.925rem;
+  font-weight: 600;
+}
+
+.budget-banner svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.budget-banner[hidden] {
+  display: none;
+}
+
+.alert-near-msg {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--red-text);
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.alert-near-msg[hidden] {
+  display: none;
+}
+
+.settings-form {
+  padding: 8px 24px 24px;
+}
+
+.settings-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.settings-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.settings-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.925rem;
+  color: var(--text-primary);
+  background: var(--card-bg);
+  transition: border-color 0.2s;
+}
+
+.settings-input:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+
+.btn-save-budget {
+  padding: 10px 20px;
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.925rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+  white-space: nowrap;
+}
+
+.btn-save-budget:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+}
+
+.btn-save-budget:active {
+  transform: translateY(0);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 /* ===== Stat Cards ===== */
 .stats-grid {
   display: grid;
@@ -500,6 +610,11 @@ body {
 
   .page-header {
     flex-direction: column;
+  }
+
+  .header-actions {
+    width: 100%;
+    align-items: stretch;
   }
 
   .btn-update {

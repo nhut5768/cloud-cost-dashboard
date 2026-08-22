@@ -20,34 +20,34 @@
         <h1 class="sidebar-title">CloudCost Dashboard</h1>
       </div>
       <nav class="sidebar-nav">
-        <a href="#" class="nav-item active">
+        <a href="#section-overview" class="nav-item active">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
             <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
           </svg>
           Tổng quan
         </a>
-        <a href="#" class="nav-item">
+        <a href="#section-resources" class="nav-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/>
             <line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
           </svg>
           Tài nguyên
         </a>
-        <a href="#" class="nav-item">
+        <a href="#section-costs" class="nav-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
           </svg>
           Chi phí
         </a>
-        <a href="#" class="nav-item">
+        <a href="#section-alerts" class="nav-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
             <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
           </svg>
           Cảnh báo
         </a>
-        <a href="#" class="nav-item">
+        <a href="#section-settings" class="nav-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -64,17 +64,28 @@
           <h2 class="page-title">Dashboard quản lý chi phí Cloud</h2>
           <p class="page-subtitle">Theo dõi và tối ưu chi phí hạ tầng đám mây của bạn</p>
         </div>
-        <button id="btn-update" class="btn-update">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="23 4 23 10 17 10"/>
-            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-          </svg>
-          Cập nhật dữ liệu
-        </button>
+        <div class="header-actions">
+          <p id="last-updated" class="last-updated" aria-live="polite"></p>
+          <button id="btn-update" class="btn-update">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            Cập nhật dữ liệu
+          </button>
+        </div>
       </header>
 
+      <div id="budget-exceeded-banner" class="budget-banner" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span id="budget-exceeded-text">Chi phí đã vượt ngân sách tháng!</span>
+      </div>
+
       <!-- Stat Cards -->
-      <section class="stats-grid">
+      <section id="section-overview" class="stats-grid">
         <div class="stat-card">
           <div class="stat-icon stat-icon-blue">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -83,7 +94,7 @@
           </div>
           <div class="stat-info">
             <span class="stat-label">Tổng chi phí tháng này</span>
-            <span class="stat-value">3.850.000 VNĐ</span>
+            <span id="stat-total-cost" class="stat-value">3.850.000 VNĐ</span>
           </div>
         </div>
 
@@ -95,12 +106,12 @@
           </div>
           <div class="stat-info">
             <span class="stat-label">Ngân sách tháng</span>
-            <span class="stat-value">5.000.000 VNĐ</span>
+            <span id="stat-budget" class="stat-value">5.000.000 VNĐ</span>
             <div class="progress-wrapper">
               <div class="progress-bar">
-                <div class="progress-fill" style="width: 77%"></div>
+                <div id="budget-progress-fill" class="progress-fill" style="width: 77%"></div>
               </div>
-              <span class="progress-text">Đã dùng 77%</span>
+              <span id="budget-progress-text" class="progress-text">Đã dùng 77%</span>
             </div>
           </div>
         </div>
@@ -127,13 +138,14 @@
           </div>
           <div class="stat-info">
             <span class="stat-label">Cảnh báo chi phí</span>
-            <span class="stat-value">2</span>
+            <span id="stat-alert-count" class="stat-value">2</span>
+            <span id="alert-near-budget-msg" class="alert-near-msg" hidden>Chi phí đang gần vượt ngân sách</span>
           </div>
         </div>
       </section>
 
       <!-- Chart Section -->
-      <section class="chart-section card">
+      <section id="section-costs" class="chart-section card">
         <div class="card-header">
           <h3>Biểu đồ chi phí 6 tháng gần nhất</h3>
         </div>
@@ -143,7 +155,7 @@
       </section>
 
       <!-- Resource Table -->
-      <section class="table-section card">
+      <section id="section-resources" class="table-section card">
         <div class="card-header">
           <h3>Danh sách tài nguyên</h3>
         </div>
@@ -200,7 +212,7 @@
       </section>
 
       <!-- Optimization Suggestions -->
-      <section class="suggestions-section card">
+      <section id="section-alerts" class="suggestions-section card">
         <div class="card-header">
           <h3>Đề xuất tối ưu chi phí</h3>
         </div>
@@ -239,6 +251,20 @@
             </div>
           </li>
         </ul>
+      </section>
+
+      <!-- Budget Settings -->
+      <section id="section-settings" class="settings-section card">
+        <div class="card-header">
+          <h3>Cài đặt ngân sách</h3>
+        </div>
+        <div class="settings-form">
+          <label for="budget-input" class="settings-label">Ngân sách tháng (VNĐ)</label>
+          <div class="settings-row">
+            <input type="number" id="budget-input" class="settings-input" min="1000000" step="100000" value="5000000">
+            <button id="btn-save-budget" class="btn-save-budget">Lưu ngân sách</button>
+          </div>
+        </div>
       </section>
     </main>
   </div>
