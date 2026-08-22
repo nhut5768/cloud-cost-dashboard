@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudCost Dashboard - Quản lý chi phí Cloud</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+          </svg>
+        </div>
+        <h1 class="sidebar-title">CloudCost Dashboard</h1>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+          </svg>
+          Tổng quan
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/>
+            <line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
+          </svg>
+          Tài nguyên
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+          Chi phí
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          Cảnh báo
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          Cài đặt
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="page-header">
+        <div class="header-left">
+          <h2 class="page-title">Dashboard quản lý chi phí Cloud</h2>
+          <p class="page-subtitle">Theo dõi và tối ưu chi phí hạ tầng đám mây của bạn</p>
+        </div>
+        <button id="btn-update" class="btn-update">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          Cập nhật dữ liệu
+        </button>
+      </header>
+
+      <!-- Stat Cards -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-label">Tổng chi phí tháng này</span>
+            <span class="stat-value">3.850.000 VNĐ</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-label">Ngân sách tháng</span>
+            <span class="stat-value">5.000.000 VNĐ</span>
+            <div class="progress-wrapper">
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 77%"></div>
+              </div>
+              <span class="progress-text">Đã dùng 77%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/>
+              <line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-label">Tài nguyên đang chạy</span>
+            <span class="stat-value">12</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-label">Cảnh báo chi phí</span>
+            <span class="stat-value">2</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chart Section -->
+      <section class="chart-section card">
+        <div class="card-header">
+          <h3>Biểu đồ chi phí 6 tháng gần nhất</h3>
+        </div>
+        <div class="chart-container">
+          <canvas id="costChart"></canvas>
+        </div>
+      </section>
+
+      <!-- Resource Table -->
+      <section class="table-section card">
+        <div class="card-header">
+          <h3>Danh sách tài nguyên</h3>
+        </div>
+        <div class="table-wrapper">
+          <table class="resource-table">
+            <thead>
+              <tr>
+                <th>Tài nguyên</th>
+                <th>Loại dịch vụ</th>
+                <th>Thời gian chạy</th>
+                <th>Chi phí</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Web Server 01</strong></td>
+                <td>Compute/VM</td>
+                <td>720 giờ</td>
+                <td>1.200.000 VNĐ</td>
+                <td><span class="badge badge-green">Đang chạy</span></td>
+              </tr>
+              <tr>
+                <td><strong>Database MySQL</strong></td>
+                <td>Database</td>
+                <td>720 giờ</td>
+                <td>950.000 VNĐ</td>
+                <td><span class="badge badge-green">Đang chạy</span></td>
+              </tr>
+              <tr>
+                <td><strong>Storage Backup</strong></td>
+                <td>Storage</td>
+                <td>30 ngày</td>
+                <td>450.000 VNĐ</td>
+                <td><span class="badge badge-yellow">Cần tối ưu</span></td>
+              </tr>
+              <tr>
+                <td><strong>Test Server</strong></td>
+                <td>Compute/VM</td>
+                <td>720 giờ</td>
+                <td>850.000 VNĐ</td>
+                <td><span class="badge badge-red">Chi phí cao</span></td>
+              </tr>
+              <tr>
+                <td><strong>Load Balancer</strong></td>
+                <td>Network</td>
+                <td>720 giờ</td>
+                <td>400.000 VNĐ</td>
+                <td><span class="badge badge-green">Đang chạy</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Optimization Suggestions -->
+      <section class="suggestions-section card">
+        <div class="card-header">
+          <h3>Đề xuất tối ưu chi phí</h3>
+        </div>
+        <ul class="suggestions-list">
+          <li class="suggestion-item">
+            <div class="suggestion-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="suggestion-content">
+              <strong>Tắt Test Server ngoài giờ làm việc</strong>
+              <p>Tiết kiệm ước tính ~40% chi phí Compute cho môi trường test</p>
+            </div>
+          </li>
+          <li class="suggestion-item">
+            <div class="suggestion-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+            </div>
+            <div class="suggestion-content">
+              <strong>Kiểm tra/xóa backup không sử dụng</strong>
+              <p>Phát hiện 3 snapshot cũ hơn 90 ngày chưa được truy cập</p>
+            </div>
+          </li>
+          <li class="suggestion-item">
+            <div class="suggestion-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <div class="suggestion-content">
+              <strong>Giảm cấu hình Web Server khi lưu lượng thấp</strong>
+              <p>CPU trung bình chỉ 15% — có thể hạ xuống tier thấp hơn vào ban đêm</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    <span>Đã cập nhật dữ liệu chi phí cloud!</span>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
